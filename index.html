@@ -4,356 +4,388 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tracker Pendapatan</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
-  :root {
-    --bg: #f0f2f7;
-    --card: #ffffff;
-    --text: #2d3748;
-    --text-dim: #718096;
-    --border: #e2e8f0;
-    --accent: #667eea;
-    --accent-hover: #5568d3;
-    --success: #48bb78;
-    --danger: #f56565;
-    --input-bg: #ffffff;
-    --input-border: #e2e8f0;
-    --shadow: 0 4px 12px rgba(0,0,0,0.06);
-    --chart-prev: #cbd5e0;
-  }
-  [data-theme="dark"] {
-    --bg: #1a202c;
-    --card: #2d3748;
-    --text: #f7fafc;
-    --text-dim: #a0aec0;
-    --border: #4a5568;
-    --accent: #667eea;
-    --accent-hover: #7c8ff5;
-    --success: #48bb78;
-    --danger: #f56565;
-    --input-bg: #1a202c;
-    --input-border: #4a5568;
-    --shadow: 0 4px 12px rgba(0,0,0,0.3);
-    --chart-prev: #4a5568;
-  }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background: var(--bg);
-    color: var(--text);
+    background: #ffffff;
+    background-image:
+      radial-gradient(circle at 15% 0%, rgba(34,197,94,0.10), transparent 42%),
+      radial-gradient(circle at 100% 45%, rgba(16,185,129,0.08), transparent 42%),
+      radial-gradient(circle at 50% 100%, rgba(34,197,94,0.06), transparent 45%);
+    background-attachment: fixed;
     min-height: 100vh;
-    padding: 12px;
-    transition: background 0.25s, color 0.25s;
+    padding: 16px;
+    color: #1a202c;
   }
-  .container { max-width: 720px; margin: 0 auto; }
+  .container { max-width: 660px; margin: 0 auto; }
 
-  .topbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 12px;
-  }
-  .topbar h1 { font-size: 17px; font-weight: 700; }
-  .theme-toggle {
-    background: var(--card);
-    border: 1px solid var(--border);
-    color: var(--text);
-    width: 36px; height: 36px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 16px;
-    display: flex; align-items: center; justify-content: center;
-    transition: transform 0.2s;
-  }
-  .theme-toggle:hover { transform: rotate(15deg); }
+  /* Header */
+  .header { margin-bottom: 16px; padding: 0 4px; }
+  .header h1 { font-size: 22px; font-weight: 800; color: #15803d; letter-spacing: -0.3px; }
+  .header p  { font-size: 13px; color: #64748b; margin-top: 3px; }
 
+  /* Glass card */
   .card {
-    background: var(--card);
-    border-radius: 12px;
-    padding: 14px;
+    background: rgba(255,255,255,0.72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,0.6);
+    border-radius: 16px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.02);
+    padding: 18px;
     margin-bottom: 12px;
-    box-shadow: var(--shadow);
-    transition: background 0.25s;
   }
-  h3 {
-    font-size: 11px;
+  .card h2 {
+    font-size: 13px;
+    font-weight: 800;
+    color: #15803d;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    letter-spacing: 0.3px;
     text-transform: uppercase;
-    letter-spacing: 0.6px;
-    color: var(--text-dim);
-    margin-bottom: 10px;
-    font-weight: 700;
   }
 
-  .week-nav {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
+  /* Inputs */
+  input[type="number"], input[type="text"] {
+    padding: 8px 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #ffffff;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    font-family: inherit;
+    color: #1a202c;
+    width: 100%;
   }
+  input:focus {
+    border-color: #22c55e;
+    box-shadow: 0 0 0 3px rgba(34,197,94,0.15);
+  }
+  @media (max-width: 640px) {
+    input[type="number"], input[type="text"] { font-size: 16px; }
+  }
+
+  /* Week nav */
+  .week-nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
   .week-nav button {
-    padding: 7px 14px;
-    background: var(--accent);
+    background: linear-gradient(135deg, #15803d 0%, #22c55e 100%);
     color: white;
     border: none;
-    border-radius: 6px;
+    padding: 8px 14px;
+    border-radius: 8px;
     cursor: pointer;
     font-weight: 700;
     font-size: 14px;
+    box-shadow: 0 3px 10px rgba(34,197,94,0.3);
   }
-  .week-nav button:hover { background: var(--accent-hover); }
+  .week-nav button:hover { opacity: 0.92; }
   .week-info { text-align: center; flex: 1; }
   .week-info .range { font-weight: 700; font-size: 14px; }
-  .week-info .total { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+  .week-info .sub   { font-size: 11px; color: #64748b; margin-top: 2px; }
 
-  .settings-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-bottom: 10px;
-  }
-  .field { display: flex; flex-direction: column; gap: 3px; }
-  .field label { font-size: 10px; color: var(--text-dim); font-weight: 600; }
-  input[type="number"], input[type="text"] {
-    padding: 7px 9px;
-    border: 1px solid var(--input-border);
-    border-radius: 6px;
-    background: var(--input-bg);
-    color: var(--text);
-    font-size: 13px;
-    outline: none;
-    width: 100%;
-    transition: border-color 0.2s;
-    font-family: inherit;
-  }
-  input:focus { border-color: var(--accent); }
-
-  .hint {
-    font-size: 10px;
-    color: var(--text-dim);
-    margin-bottom: 8px;
-    font-style: italic;
-  }
-
-  .days-grid {
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 6px;
-  }
-  @media (max-width: 520px) {
-    .days-grid { grid-template-columns: repeat(3, 1fr); }
-  }
-  .day-card {
-    background: var(--input-bg);
-    border: 1px solid var(--input-border);
-    border-radius: 8px;
-    padding: 6px 4px;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    text-align: center;
-    transition: opacity 0.2s;
-  }
-  .day-card.off { opacity: 0.5; }
-  .day-name { font-size: 10px; font-weight: 700; color: var(--text-dim); }
-  .day-card .day-input {
-    text-align: center;
-    padding: 4px 2px;
-    font-size: 11px;
-    border-radius: 4px;
-    min-width: 0;
-  }
-  .day-card .day-input::placeholder {
-    font-size: 10px;
-    color: var(--text-dim);
-    opacity: 0.7;
-  }
-  .day-total {
-    font-size: 9px;
+  /* Field */
+  .field-row { margin-bottom: 10px; }
+  .field-row label {
+    display: block;
+    font-size: 10.5px;
+    color: #64748b;
+    margin-bottom: 4px;
     font-weight: 700;
-    color: var(--accent);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
   }
-  .day-card.off .day-total { color: var(--text-dim); }
 
+  /* Days grid */
+  .day-row {
+    display: grid;
+    grid-template-columns: 90px 1fr 110px;
+    gap: 10px;
+    align-items: center;
+    padding: 7px 0;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .day-row:last-child { border-bottom: none; }
+  .day-name { font-weight: 700; font-size: 13px; color: #334155; }
+  .day-jam  { display: flex; align-items: center; gap: 6px; }
+  .day-jam input { max-width: 76px; text-align: center; }
+  .day-jam .unit { font-size: 12px; color: #64748b; font-weight: 600; }
+  .day-income { text-align: right; font-size: 13px; font-weight: 700; color: #15803d; }
+  @media (max-width: 480px) {
+    .day-row { grid-template-columns: 70px 1fr 90px; gap: 6px; }
+    .day-name { font-size: 12px; }
+    .day-income { font-size: 12px; }
+  }
+
+  /* Lembur */
+  .lembur-section {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dashed #cbd5e1;
+  }
+  .lembur-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  /* Total box */
+  .total-box {
+    margin-top: 14px;
+    padding: 14px;
+    background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+    border: 1px solid #bbf7d0;
+    border-radius: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .total-box .label {
+    font-size: 11px;
+    color: #15803d;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .total-box .value { font-size: 19px; font-weight: 800; color: #14532d; white-space: nowrap; }
+
+  /* Freelance */
   .pocket-row {
     display: grid;
-    grid-template-columns: 1fr 110px 28px;
-    gap: 6px;
-    margin-bottom: 6px;
+    grid-template-columns: 1fr 130px auto;
+    gap: 8px;
+    margin-bottom: 8px;
     align-items: center;
   }
-  .btn-del {
-    background: transparent;
-    color: var(--danger);
-    border: 1px solid var(--danger);
-    border-radius: 6px;
-    cursor: pointer;
-    height: 32px;
-    font-size: 12px;
-    font-weight: 700;
+  @media (max-width: 480px) {
+    .pocket-row { grid-template-columns: 1fr 100px auto; }
   }
-  .btn-del:hover { background: var(--danger); color: white; }
+  .btn-submit {
+    background: linear-gradient(135deg, #15803d 0%, #22c55e 100%);
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 12px;
+    box-shadow: 0 3px 10px rgba(34,197,94,0.3);
+    white-space: nowrap;
+  }
+  .btn-submit:hover { opacity: 0.92; }
+  .btn-submit.submitted {
+    background: linear-gradient(135deg, #14532d 0%, #15803d 100%);
+  }
   .btn-add {
     width: 100%;
-    padding: 7px;
+    padding: 9px;
     background: transparent;
-    color: var(--success);
-    border: 1px dashed var(--success);
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: 700;
-    font-size: 12px;
-  }
-  .btn-add:hover { background: var(--success); color: white; }
-
-  .summary-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    margin-bottom: 10px;
-  }
-  .sum-card {
-    padding: 9px;
-    background: var(--input-bg);
-    border-radius: 8px;
-    border-left: 3px solid var(--accent);
-  }
-  .sum-card.freelance { border-left-color: #ed8936; }
-  .sum-card.total { border-left-color: var(--success); }
-  .sum-card .label { font-size: 9px; color: var(--text-dim); text-transform: uppercase; font-weight: 700; letter-spacing: 0.4px; }
-  .sum-card .value { font-size: 14px; font-weight: 700; margin-top: 3px; }
-
-  .delta {
-    padding: 9px;
-    border-radius: 8px;
-    text-align: center;
-    font-size: 12px;
-    font-weight: 600;
-    background: var(--input-bg);
-  }
-  .delta.up { color: var(--success); }
-  .delta.down { color: var(--danger); }
-  .delta.neutral { color: var(--text-dim); }
-
-  .chart-wrap { position: relative; height: 220px; }
-
-  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .btn {
-    padding: 10px;
-    border: none;
+    color: #15803d;
+    border: 1.5px dashed #22c55e;
     border-radius: 8px;
     cursor: pointer;
     font-weight: 700;
     font-size: 13px;
+    margin-top: 6px;
   }
-  .btn-primary { background: var(--success); color: white; }
-  .btn-primary:hover { opacity: 0.9; }
-  .btn-secondary { background: #ed8936; color: white; }
-  .btn-secondary:hover { opacity: 0.9; }
+  .btn-add:hover { background: #f0fdf4; }
+  .btn-del {
+    background: #fee2e2;
+    color: #dc2626;
+    border: none;
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 800;
+    font-size: 13px;
+  }
+  .btn-del:hover { background: #fecaca; }
+
+  .freelance-total {
+    margin-top: 12px;
+    padding: 11px 14px;
+    background: rgba(240,253,244,0.8);
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: #334155;
+  }
+  .freelance-total .value { color: #15803d; font-size: 15px; }
+
+  /* Grand total */
+  .grand-total {
+    margin-top: 14px;
+    padding: 14px 16px;
+    background: linear-gradient(135deg, #15803d 0%, #22c55e 100%);
+    border-radius: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: white;
+    box-shadow: 0 6px 20px rgba(34,197,94,0.35);
+    gap: 8px;
+  }
+  .grand-total .label {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    opacity: 0.95;
+  }
+  .grand-total .value { font-size: 20px; font-weight: 800; white-space: nowrap; }
+
+  /* Table */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table th {
+    text-align: left;
+    padding: 10px 6px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #64748b;
+    font-weight: 800;
+    border-bottom: 2px solid #e2e8f0;
+  }
+  table th:not(:first-child) { text-align: right; }
+  table td { padding: 10px 6px; border-bottom: 1px solid #f1f5f9; }
+  table td:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+  table tr.total-row td {
+    font-weight: 800;
+    border-bottom: none;
+    border-top: 2px solid #22c55e;
+    padding-top: 12px;
+    color: #14532d;
+  }
+  .up { color: #16a34a; font-weight: 700; }
+  .down { color: #dc2626; font-weight: 700; }
+  .neutral { color: #94a3b8; }
+
+  /* Export */
+  .btn-export {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #15803d 0%, #22c55e 100%);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 800;
+    font-size: 15px;
+    box-shadow: 0 6px 20px rgba(34,197,94,0.35);
+    transition: transform 0.15s;
+    margin-top: 4px;
+  }
+  .btn-export:hover { transform: translateY(-1px); }
+  .btn-export:active { transform: translateY(0); }
 </style>
 </head>
 <body>
 <div class="container">
-  <div class="topbar">
-    <h1>💰 Tracker Pendapatan</h1>
-    <button class="theme-toggle" id="themeToggle" title="Ganti tema">🌙</button>
+
+  <div class="header">
+    <h1>Tracker Pendapatan</h1>
+    <p>Manage your money for your future</p>
   </div>
 
+  <!-- Week Nav -->
   <div class="card">
     <div class="week-nav">
       <button id="prevWeek">←</button>
       <div class="week-info">
         <div class="range" id="weekRange"></div>
-        <div class="total" id="weekTotal"></div>
+        <div class="sub" id="weekSub"></div>
       </div>
       <button id="nextWeek">→</button>
     </div>
   </div>
 
+  <!-- Hari Kerja -->
   <div class="card">
-    <h3>💼 Pekerjaan Utama</h3>
-    <div class="settings-row">
-      <div class="field">
-        <label>Gaji / jam (Rp)</label>
-        <input type="number" id="hourlyRate" min="0" step="1000" inputmode="decimal">
-      </div>
-      <div class="field">
-        <label>Lembur / jam (Rp)</label>
-        <input type="number" id="overtimeRate" min="0" step="1000" inputmode="decimal">
+    <h2>🔧 Hari Kerja</h2>
+    <div class="field-row">
+      <label>Gaji Harian (8 jam)</label>
+      <input type="number" id="gajiHarian" min="0" step="1000" placeholder="0">
+    </div>
+    <div id="daysList"></div>
+
+    <div class="lembur-section">
+      <div class="lembur-grid">
+        <div class="field-row">
+          <label>Total Jam Lembur</label>
+          <input type="number" id="totalJamLembur" min="0" step="0.5" placeholder="0">
+        </div>
+        <div class="field-row">
+          <label>Gaji per Jam Lembur</label>
+          <input type="number" id="gajiPerJamLembur" min="0" step="1000" placeholder="0">
+        </div>
       </div>
     </div>
-    <div class="hint">Jam kerja tiap hari bisa berbeda. Isi 0 untuk hari libur.</div>
-    <div class="days-grid" id="daysGrid"></div>
+
+    <div class="total-box">
+      <div class="label">Jumlah Gaji Mingguan</div>
+      <div class="value" id="gajiMingguan">Rp 0</div>
+    </div>
   </div>
 
+  <!-- Freelance -->
   <div class="card">
-    <h3>🎯 Freelance</h3>
-    <div id="pocketsContainer"></div>
+    <h2>🎯 Kantong Freelance</h2>
+    <div id="pocketsList"></div>
     <button class="btn-add" id="addPocket">+ Tambah Kantong</button>
-  </div>
-
-  <div class="card">
-    <h3>📊 Ringkasan Minggu Ini</h3>
-    <div class="summary-grid">
-      <div class="sum-card">
-        <div class="label">Utama</div>
-        <div class="value" id="sumMain">Rp 0</div>
-      </div>
-      <div class="sum-card freelance">
-        <div class="label">Freelance</div>
-        <div class="value" id="sumFreelance">Rp 0</div>
-      </div>
-      <div class="sum-card total">
-        <div class="label">Total</div>
-        <div class="value" id="sumTotal">Rp 0</div>
-      </div>
-    </div>
-    <div class="delta neutral" id="deltaBox">—</div>
-  </div>
-
-  <div class="card">
-    <h3>📈 Harian: Minggu Ini vs Minggu Lalu</h3>
-    <div class="chart-wrap">
-      <canvas id="chart"></canvas>
+    <div class="freelance-total">
+      <span>Total Freelance</span>
+      <span class="value" id="freelanceTotal">Rp 0</span>
     </div>
   </div>
 
-  <div class="actions">
-    <button class="btn btn-primary" id="saveBtn">💾 Simpan</button>
-    <button class="btn btn-secondary" id="exportBtn">📄 Export PDF</button>
+  <!-- Perbandingan -->
+  <div class="card">
+    <h2>📊 Perbandingan Mingguan</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Kategori</th>
+          <th>Minggu Ini</th>
+          <th>Minggu Lalu</th>
+          <th>Selisih</th>
+        </tr>
+      </thead>
+      <tbody id="comparisonBody"></tbody>
+    </table>
+    <div class="grand-total">
+      <div class="label">Total (Gaji + Freelance)</div>
+      <div class="value" id="grandTotal">Rp 0</div>
+    </div>
   </div>
+
+  <button class="btn-export" id="exportBtn">📄 Export PDF</button>
 </div>
 
 <script>
-const STORAGE_KEY = 'incomeTracker_v2';
-const THEME_KEY   = 'incomeTracker_theme';
+const STORAGE_KEY = 'incomeTracker_v4';
 const DAYS = [
-  { key: 'mon', label: 'Sen' },
-  { key: 'tue', label: 'Sel' },
-  { key: 'wed', label: 'Rab' },
-  { key: 'thu', label: 'Kam' },
-  { key: 'fri', label: 'Jum' },
-  { key: 'sat', label: 'Sab' }
+  { key: 'mon', label: 'Senin' },
+  { key: 'tue', label: 'Selasa' },
+  { key: 'wed', label: 'Rabu' },
+  { key: 'thu', label: 'Kamis' },
+  { key: 'fri', label: 'Jumat' },
+  { key: 'sat', label: 'Sabtu' }
 ];
-const DEFAULT_HOURS = 8;
-const DEFAULT_HOURLY = 25000;
-const DEFAULT_OVERTIME = 37500;
 
 let state = {
   pockets: [
-    { id: 'p1', name: 'Web Dev' },
-    { id: 'p2', name: 'Design' },
-    { id: 'p3', name: 'Konsultasi' }
+    { id: 'p1', name: 'Proyek Web' },
+    { id: 'p2', name: 'Desain' }
   ],
   data: {}
 };
 let currentMonday = getMonday(new Date());
-let chart = null;
 
-/* ---------- Date helpers ---------- */
+/* ---------- Helpers ---------- */
 function getMonday(date) {
   const d = new Date(date);
   const day = d.getDay();
@@ -380,6 +412,10 @@ function formatDateRange(monday) {
   const opts = { day: '2-digit', month: 'short' };
   return `${monday.toLocaleDateString('id-ID', opts)} – ${sat.toLocaleDateString('id-ID', { ...opts, year: 'numeric' })}`;
 }
+function rupiah(n) {
+  n = Math.round(Number(n) || 0);
+  return 'Rp ' + n.toLocaleString('id-ID');
+}
 
 /* ---------- Storage ---------- */
 function load() {
@@ -387,258 +423,254 @@ function load() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const p = JSON.parse(raw);
-      state.pockets = p.pockets || state.pockets;
-      state.data = p.data || {};
+      if (p.pockets) state.pockets = p.pockets;
+      if (p.data) state.data = p.data;
     }
   } catch (e) { console.error(e); }
-  const theme = localStorage.getItem(THEME_KEY) || 'light';
-  applyTheme(theme);
 }
 function save() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
 
-/* ---------- Theme ---------- */
-function applyTheme(theme) {
-  if (theme === 'dark') {
-    document.documentElement.setAttribute('data-theme', 'dark');
-    document.getElementById('themeToggle').textContent = '☀️';
-  } else {
-    document.documentElement.removeAttribute('data-theme');
-    document.getElementById('themeToggle').textContent = '🌙';
-  }
-  localStorage.setItem(THEME_KEY, theme);
-}
-function toggleTheme() {
-  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-  applyTheme(isDark ? 'light' : 'dark');
-  if (chart) updateChart();
-}
-
 /* ---------- Week data ---------- */
 function getWeekData(weekKey) {
   if (!state.data[weekKey]) {
-    let hourlyRate = DEFAULT_HOURLY;
-    let overtimeRate = DEFAULT_OVERTIME;
-    const prevKeys = Object.keys(state.data).filter(k => k < weekKey).sort();
-    if (prevKeys.length) {
-      const prev = state.data[prevKeys[prevKeys.length - 1]];
-      if (prev.hourlyRate   != null) hourlyRate   = prev.hourlyRate;
-      if (prev.overtimeRate != null) overtimeRate = prev.overtimeRate;
+    let gajiHarian = 0;
+    let gajiPerJamLembur = 0;
+    let jamKerja = { mon: 8, tue: 8, wed: 8, thu: 8, fri: 8, sat: 8 };
+
+    const keys = Object.keys(state.data).filter(k => k < weekKey).sort();
+    if (keys.length) {
+      const prev = state.data[keys[keys.length - 1]];
+      gajiHarian = prev.gajiHarian || 0;
+      gajiPerJamLembur = prev.gajiPerJamLembur || 0;
+      if (prev.jamKerja) jamKerja = { ...prev.jamKerja };
     }
+
     state.data[weekKey] = {
-      hourlyRate, overtimeRate,
-      hours:    { mon: DEFAULT_HOURS, tue: DEFAULT_HOURS, wed: DEFAULT_HOURS, thu: DEFAULT_HOURS, fri: DEFAULT_HOURS, sat: DEFAULT_HOURS },
-      overtime: { mon: 0, tue: 0, wed: 0, thu: 0, fri: 0, sat: 0 },
+      gajiHarian,
+      jamKerja,
+      totalJamLembur: 0,
+      gajiPerJamLembur,
       freelance: {}
     };
   }
   const d = state.data[weekKey];
-
-  // Migrasi v2 (present) → v3 (hours)
-  if (d.present && !d.hours) {
-    d.hours = {};
-    DAYS.forEach(day => {
-      d.hours[day.key] = d.present[day.key] ? DEFAULT_HOURS : 0;
-    });
-    delete d.present;
-  }
-
-  d.hours     = d.hours     || { mon: DEFAULT_HOURS, tue: DEFAULT_HOURS, wed: DEFAULT_HOURS, thu: DEFAULT_HOURS, fri: DEFAULT_HOURS, sat: DEFAULT_HOURS };
-  d.overtime  = d.overtime  || { mon: 0, tue: 0, wed: 0, thu: 0, fri: 0, sat: 0 };
+  d.jamKerja = d.jamKerja || { mon: 8, tue: 8, wed: 8, thu: 8, fri: 8, sat: 8 };
   d.freelance = d.freelance || {};
-  state.pockets.forEach(p => { if (d.freelance[p.id] == null) d.freelance[p.id] = 0; });
+  DAYS.forEach(day => {
+    if (d.jamKerja[day.key] == null) d.jamKerja[day.key] = 0;
+  });
+  state.pockets.forEach(p => {
+    if (d.freelance[p.id] == null) d.freelance[p.id] = 0;
+  });
   return d;
 }
 
 /* ---------- Calculation ---------- */
-function calcDayTotal(data, dayKey) {
-  const h  = Number(data.hours[dayKey])    || 0;
-  const ot = Number(data.overtime[dayKey]) || 0;
-  return h * (data.hourlyRate || 0) + ot * (data.overtimeRate || 0);
+function calcDayIncome(data, dayKey) {
+  const jam = Number(data.jamKerja[dayKey]) || 0;
+  return (Number(data.gajiHarian) || 0) * (jam / 8);
 }
-function getWeekTotals(weekKey) {
+function calcWeekTotals(weekKey) {
   const d = state.data[weekKey];
-  if (!d) return { main: 0, freelance: 0, total: 0, byDay: {} };
-  let main = 0;
-  const byDay = {};
-  DAYS.forEach(day => {
-    const t = calcDayTotal(d, day.key);
-    byDay[day.key] = t;
-    main += t;
-  });
+  if (!d) return { gajiHarian: 0, lembur: 0, freelance: 0, utama: 0, total: 0 };
+  let utama = 0;
+  DAYS.forEach(day => { utama += calcDayIncome(d, day.key); });
+  const lembur = (Number(d.totalJamLembur) || 0) * (Number(d.gajiPerJamLembur) || 0);
   const freelance = Object.values(d.freelance || {}).reduce((a, b) => a + (Number(b) || 0), 0);
-  return { main, freelance, total: main + freelance, byDay };
-}
-function rupiah(n) {
-  return 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
+  return {
+    gajiHarian: utama,
+    lembur,
+    freelance,
+    utama: utama + lembur,
+    total: utama + lembur + freelance
+  };
 }
 
-/* ---------- Render: Days ---------- */
-function renderDays() {
+/* ---------- Render ---------- */
+function renderHeader() {
+  document.getElementById('weekRange').textContent = formatDateRange(currentMonday);
+  document.getElementById('weekSub').textContent = getWeekKey(currentMonday);
+}
+
+function renderMain() {
   const weekKey = getWeekKey(currentMonday);
   const data = getWeekData(weekKey);
-  const grid = document.getElementById('daysGrid');
-  grid.innerHTML = '';
 
+  document.getElementById('gajiHarian').value = data.gajiHarian || '';
+  document.getElementById('totalJamLembur').value = data.totalJamLembur || '';
+  document.getElementById('gajiPerJamLembur').value = data.gajiPerJamLembur || '';
+
+  const daysList = document.getElementById('daysList');
+  daysList.innerHTML = '';
   DAYS.forEach(day => {
-    const h  = data.hours[day.key]    ?? DEFAULT_HOURS;
-    const ot = data.overtime[day.key] || 0;
-    const total = calcDayTotal(data, day.key);
-    const card = document.createElement('div');
-    card.className = 'day-card' + (h === 0 ? ' off' : '');
-    card.innerHTML = `
+    const jam = data.jamKerja[day.key] ?? 0;
+    const income = calcDayIncome(data, day.key);
+    const row = document.createElement('div');
+    row.className = 'day-row';
+    row.innerHTML = `
       <div class="day-name">${day.label}</div>
-      <input type="number" class="day-input hours-input" min="0" max="24" step="0.5"
-             placeholder="Jam" value="${h}" data-day="${day.key}" data-field="hours" inputmode="decimal">
-      <input type="number" class="day-input lembur-input" min="0" step="0.5"
-             placeholder="Lembur" value="${ot}" data-day="${day.key}" data-field="overtime" inputmode="decimal">
-      <div class="day-total">${rupiah(total)}</div>
+      <div class="day-jam">
+        <input type="number" class="jam-input" min="0" max="24" step="0.5" value="${jam}" data-day="${day.key}">
+        <span class="unit">jam</span>
+      </div>
+      <div class="day-income">${rupiah(income)}</div>
     `;
-    grid.appendChild(card);
+    daysList.appendChild(row);
   });
 
-  grid.querySelectorAll('.day-input').forEach(inp => {
+  daysList.querySelectorAll('.jam-input').forEach(inp => {
     inp.addEventListener('input', e => {
       const dk = e.target.dataset.day;
-      const field = e.target.dataset.field;
       const d = getWeekData(getWeekKey(currentMonday));
-      d[field][dk] = Number(e.target.value) || 0;
-
-      const card = e.target.closest('.day-card');
-      if (field === 'hours') {
-        card.classList.toggle('off', Number(e.target.value) === 0);
-      }
-      card.querySelector('.day-total').textContent = rupiah(calcDayTotal(d, dk));
-
+      d.jamKerja[dk] = Number(e.target.value) || 0;
       save();
-      refreshTotals();
-      updateChart();
+      updateAll();
     });
   });
 }
 
-/* ---------- Render: Pockets ---------- */
 function renderPockets() {
   const weekKey = getWeekKey(currentMonday);
   const data = getWeekData(weekKey);
-  const container = document.getElementById('pocketsContainer');
-  container.innerHTML = '';
+  const list = document.getElementById('pocketsList');
+  list.innerHTML = '';
+
   state.pockets.forEach(p => {
+    const amount = data.freelance[p.id] || 0;
     const row = document.createElement('div');
     row.className = 'pocket-row';
     row.innerHTML = `
       <input type="text" class="pocket-name" value="${p.name}" data-id="${p.id}" placeholder="Nama kantong">
-      <input type="number" class="pocket-amount" min="0" step="1000" value="${data.freelance[p.id] || 0}" data-id="${p.id}" placeholder="Jumlah" inputmode="decimal">
-      <button class="btn-del" data-id="${p.id}">✕</button>
+      <input type="number" class="pocket-amount" min="0" step="1000" value="${amount}" data-id="${p.id}" placeholder="Jumlah">
+      <button class="btn-submit" data-id="${p.id}">Simpan</button>
     `;
-    container.appendChild(row);
+    list.appendChild(row);
   });
 
-  container.querySelectorAll('.pocket-name').forEach(inp => {
+  list.querySelectorAll('.pocket-name').forEach(inp => {
     inp.addEventListener('input', e => {
       const p = state.pockets.find(x => x.id === e.target.dataset.id);
       if (p) { p.name = e.target.value; save(); }
     });
   });
 
-  container.querySelectorAll('.pocket-amount').forEach(inp => {
+  list.querySelectorAll('.pocket-amount').forEach(inp => {
     inp.addEventListener('input', e => {
       const d = getWeekData(getWeekKey(currentMonday));
       d.freelance[e.target.dataset.id] = Number(e.target.value) || 0;
       save();
-      refreshTotals();
-      updateChart();
+      updateAll();
     });
   });
 
-  container.querySelectorAll('.btn-del').forEach(btn => {
+  list.querySelectorAll('.btn-submit').forEach(btn => {
+    btn.addEventListener('click', e => {
+      const row = e.target.closest('.pocket-row');
+      const amountInput = row.querySelector('.pocket-amount');
+      const d = getWeekData(getWeekKey(currentMonday));
+      d.freelance[e.target.dataset.id] = Number(amountInput.value) || 0;
+      save();
+      btn.textContent = '✓ Tersimpan';
+      btn.classList.add('submitted');
+      setTimeout(() => {
+        btn.textContent = 'Simpan';
+        btn.classList.remove('submitted');
+      }, 1200);
+      updateAll();
+    });
+  });
+
+  // Hapus kantong
+  list.querySelectorAll('.btn-del').forEach(btn => {
     btn.addEventListener('click', e => {
       const id = e.target.dataset.id;
-      if (confirm('Hapus kantong ini? Data terkait di semua minggu akan dihapus.')) {
+      if (confirm('Hapus kantong ini? Data di semua minggu akan hilang.')) {
         state.pockets = state.pockets.filter(x => x.id !== id);
         Object.values(state.data).forEach(w => { if (w.freelance) delete w.freelance[id]; });
         save();
         renderPockets();
-        refreshTotals();
-        updateChart();
+        updateAll();
       }
     });
   });
 }
 
-/* ---------- Render: Settings ---------- */
-function renderSettings() {
+function renderComparison() {
   const weekKey = getWeekKey(currentMonday);
+  const prevKey = getWeekKey(addDays(currentMonday, -7));
+  const curr = calcWeekTotals(weekKey);
+  const prev = calcWeekTotals(prevKey);
+
+  const body = document.getElementById('comparisonBody');
+  body.innerHTML = '';
+
+  const rows = [
+    { label: 'Gaji Harian', curr: curr.gajiHarian, prev: prev.gajiHarian },
+    { label: 'Lembur',      curr: curr.lembur,     prev: prev.lembur },
+    { label: 'Freelance',   curr: curr.freelance,  prev: prev.freelance }
+  ];
+
+  rows.forEach(r => {
+    const diff = r.curr - r.prev;
+    const cls = diff > 0 ? 'up' : diff < 0 ? 'down' : 'neutral';
+    const sign = diff > 0 ? '+' : '';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${r.label}</td>
+      <td>${rupiah(r.curr)}</td>
+      <td>${rupiah(r.prev)}</td>
+      <td class="${cls}">${sign}${rupiah(diff)}</td>
+    `;
+    body.appendChild(tr);
+  });
+
+  const totalDiff = curr.total - prev.total;
+  const totalCls = totalDiff > 0 ? 'up' : totalDiff < 0 ? 'down' : 'neutral';
+  const totalSign = totalDiff > 0 ? '+' : '';
+  const trTotal = document.createElement('tr');
+  trTotal.className = 'total-row';
+  trTotal.innerHTML = `
+    <td>TOTAL</td>
+    <td>${rupiah(curr.total)}</td>
+    <td>${rupiah(prev.total)}</td>
+    <td class="${totalCls}">${totalSign}${rupiah(totalDiff)}</td>
+  `;
+  body.appendChild(trTotal);
+}
+
+function updateAll() {
+  const weekKey = getWeekKey(currentMonday);
+  const totals = calcWeekTotals(weekKey);
+
+  document.getElementById('gajiMingguan').textContent = rupiah(totals.utama);
+  document.getElementById('freelanceTotal').textContent = rupiah(totals.freelance);
+  document.getElementById('grandTotal').textContent = rupiah(totals.total);
+
   const data = getWeekData(weekKey);
-  document.getElementById('hourlyRate').value = data.hourlyRate;
-  document.getElementById('overtimeRate').value = data.overtimeRate;
-}
-function bindSettings() {
-  document.getElementById('hourlyRate').addEventListener('input', e => {
-    const d = getWeekData(getWeekKey(currentMonday));
-    d.hourlyRate = Number(e.target.value) || 0;
-    save();
-    renderDays();
-    refreshTotals();
-    updateChart();
+  document.querySelectorAll('.day-row').forEach(row => {
+    const inp = row.querySelector('.jam-input');
+    if (!inp) return;
+    const dayKey = inp.dataset.day;
+    row.querySelector('.day-income').textContent = rupiah(calcDayIncome(data, dayKey));
   });
-  document.getElementById('overtimeRate').addEventListener('input', e => {
-    const d = getWeekData(getWeekKey(currentMonday));
-    d.overtimeRate = Number(e.target.value) || 0;
-    save();
-    renderDays();
-    refreshTotals();
-    updateChart();
-  });
+
+  renderComparison();
 }
 
-/* ---------- Totals + Delta ---------- */
-function refreshTotals() {
-  const weekKey = getWeekKey(currentMonday);
-  const totals = getWeekTotals(weekKey);
-  document.getElementById('sumMain').textContent = rupiah(totals.main);
-  document.getElementById('sumFreelance').textContent = rupiah(totals.freelance);
-  document.getElementById('sumTotal').textContent = rupiah(totals.total);
-  document.getElementById('weekTotal').textContent = 'Total: ' + rupiah(totals.total);
-
-  const prevKey = getWeekKey(addDays(currentMonday, -7));
-  const prevTotals = getWeekTotals(prevKey);
-  const deltaBox = document.getElementById('deltaBox');
-  const delta = totals.total - prevTotals.total;
-
-  if (prevTotals.total === 0 && totals.total === 0) {
-    deltaBox.className = 'delta neutral';
-    deltaBox.textContent = 'Belum ada data minggu ini maupun minggu lalu';
-  } else if (prevTotals.total === 0) {
-    deltaBox.className = 'delta up';
-    deltaBox.textContent = `Minggu lalu: Rp 0 → Minggu ini: ${rupiah(totals.total)}`;
-  } else {
-    const pct = (delta / prevTotals.total) * 100;
-    if (delta > 0) {
-      deltaBox.className = 'delta up';
-      deltaBox.textContent = `▲ Naik ${pct.toFixed(1)}% (+${rupiah(delta)}) dari minggu lalu`;
-    } else if (delta < 0) {
-      deltaBox.className = 'delta down';
-      deltaBox.textContent = `▼ Turun ${Math.abs(pct).toFixed(1)}% (${rupiah(delta)}) dari minggu lalu`;
-    } else {
-      deltaBox.className = 'delta neutral';
-      deltaBox.textContent = `Sama dengan minggu lalu (${rupiah(totals.total)})`;
-    }
-  }
-}
-function updateHeader() {
-  document.getElementById('weekRange').textContent = formatDateRange(currentMonday);
+function renderAll() {
+  renderHeader();
+  renderMain();
+  renderPockets();
+  updateAll();
 }
 
-/* ---------- Chart ---------- */
-function updateChart() {
-  const weekKey = getWeekKey(currentMonday);
-  const prevKey = getWeekKey(addDays(currentMonday, -7));
-  const curr = getWeekTotals(weekKey);
-  const prev = getWeekTotals(prevKey);
-
-  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-  const textColor = isDark ? '#a0aec0' : '#718096';
-  const gridColor = isDark ? 'rgba(160,174,192,0.15)' : 'rgba(113,128,150,0.1)';
-  const prevB
+/* ---------- Bind events ---------- */
+document.getElementById('gajiHarian').addEventListener('input', e => {
+  const d = getWeekData(getWeekKey(currentMonday));
+  d.gajiHarian = Number(e.target.value) || 0;
+  save();
+  updateAll();
+});
+document.ge
